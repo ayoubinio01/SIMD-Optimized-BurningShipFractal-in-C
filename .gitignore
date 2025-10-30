@@ -1,0 +1,6 @@
+# CLion Gitignore
+.idea
+.iextra
+
+# Fractal Outputs
+*.bmp

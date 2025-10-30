@@ -1,0 +1,144 @@
+% Diese Zeile bitte -nicht- aendern.
+\documentclass[course=erap]{aspdoc}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\newcommand{\theGroup}{281} % Beispiel: 42
+\newcommand{\theNumber}{A217} % Beispiel: A123
+\author{Ayoub El Hassouni \and Philipp Paul Gromball \and Xiaoxin Chen}
+\date{Sommersemester 2022} % Beispiel: Wintersemester 2019/20
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+% \newcommand{\cparagraph}[1]{\noindent \textbf{#1} ~}
+\newcommand{\faerbungFigureNumber}{1}
+\newcommand{\ReOp}{\operatorname{Re}}
+\newcommand{\ImOp}{\operatorname{Im}}
+
+% Diese Zeile bitte -nicht- aendern.
+\title{Gruppe \theGroup{} -- Abgabe zu Aufgabe \theNumber}
+
+\begin{document}
+\maketitle
+
+\section{Einleitung}
+
+
+\section{Lösungsansatz}
+
+\subsection{Definition des Algorithmus}
+\subsubsection{Mathematische Definition}
+% TODO: Eventuell bessere Überleitung/Anfang
+
+Das \textit{Burning Ship Fractal} lässt sich durch folgende rekursive Gleichung definieren:
+\begin{align*}
+	z_0 &:= 0 \\
+	z_{i+1} &:= (| z_i |) ^ 2 + c = (|\ReOp(z_i)| + i|\ImOp(z_i)|)^2 + c & \cite[p.~1]{artikelInventiveBShip}
+\end{align*}
+
+Hierbei ist $ c $ eine komplexe Zahl, die sich von der Position des Bildpixels ableiten lässt.
+$ \ReOp(z) $ gibt den Realteil $ a $ und $ \ImOp(z) $ den Imaginärteil $ b $ einer komplexen Zahl $ z = a + bi $ zurück ~\cite[p.~59]{buchKarpfingerHoehereMathematik}.
+
+Im Gegensatz zu rein reellen Zahlen macht es einen Unterschied, ob man vor der Potenzierung einer komplexen Zahl mit einer geraden Zahl den Betrag auf dieser anwendet ($ |z|^2 \not= z^2 $).
+\bigbreak
+
+Wenn $ z_i $ konvergiert, also nach einigen Iterationen klein bleibt, so befindet sich $ c $ in der Menge des \textit{Burning Ship Fractals} und wird üblicherweise schwarz gefärbt. Dies ist beispielsweise der Fall für $ c := -1 + 0i $. Dabei konvergiert die rekursive Sequenz entweder auf einen fixen Punkt oder in einem sich wiederholenden \textit{n-Zyklus}~\cite{mandelbrotStableCycles}. % TODO: Beispielsfall visualisieren?
+
+Sollte $ z_i $ aber gegen Unendlich divergieren, also einen bestimmen, großen Schwellenwert überschreiten, dann ist $ c $ außerhalb der Menge und wird farbig gekennzeichnet (siehe \ref{abschnittFärbung}).
+\bigbreak
+
+Damit ein Bild von dem Fraktal erzeugt werden kann, werden folgende Berechnungen für jeden Pixel $ (x, y) \in ([0, \mathrm{Breite}] \times [0, \mathrm{H\ddot{o}he}]) $, die Schrittweite/Auflösung $ r $ und für den Startpunkt $ s $ durchgeführt:
+\bigbreak
+
+Zuerst wird der Pixel in die komplexe Ebene konvertiert, indem zum Startpunkt die Pixelposition multipliziert mit der Schrittweite $ r $ hinzugefügt wird:
+\begin{align*}
+	& c := (\ReOp(s) + x \cdot r) + (\ImOp(s) + y \cdot r) \cdot i
+\end{align*}
+\bigbreak
+
+Darauffolgend wird der Real- und Imaginärteil von $ z_{i+1} $ in Abhängigkeit von $ z_i $ berechnet:
+
+Komplexe Zahlen werden folgendermaßen multipliziert: \enquote{$ (a+bi)\cdot(c+di)=ac-bd+i(ad+bc) $} ~\cite[p.~59]{buchKarpfingerHoehereMathematik}. Um also $ z_i $ zu quadrieren, wird berechnet:
+\begin{align*}
+	\ReOp(z_i^2) &= \ReOp(z_i)^2 - \ImOp(z_i)^2 \\
+	\ImOp(z_i^2) &= 2 \cdot \ReOp(z_i) \cdot \ImOp(z_i)
+\end{align*}
+
+Damit lässt sich $ z_{i+1} $ ermitteln:
+\begin{align*}
+	\ReOp(z_{i+1}) &= |\ReOp(z_i^2)| + \ReOp(c) = |\ReOp(z_i)^2 - \ImOp(z_i)^2| + \ReOp(c) \\
+	\ImOp(z_{i+1}) &= |\ImOp(z_i^2)| + \ImOp(c) = |2 \cdot \ReOp(z_i) \cdot \ImOp(z_i)| + \ImOp(c)
+\end{align*}
+
+Dies wird solange iterativ durchgeführt, bis entweder eine maximale Anzahl an Iterationen erreicht wird oder ein Schwellenwert, die sogenannte \textit{Bailout Value}, überschritten wird. Dieser kann beliebig gewählt werden, solange er mindestens 2 ist, jedoch entstehen dadurch leicht unterschiedliche Fraktale. Je höher dieser Wert ist, desto mehr Iterationen können benötigt sein, um eine Divergenz gegen Unendlich festzustellen. Üblicherweise wird der Wert 4 verwendet. % TODO: Unbedingt nachprüfen, ob mind. 2 ausreicht (v. a. ohne Quadrierung bei der Bedingung) und Standardwert belegen!
+
+Die Bedingung, dass der Schwellenwert $ b $ noch nicht erreicht wurde lässt sich also hiermit formalisieren: $ \ReOp(z_i)^2 \cdot \ImOp(z_i)^2 < b $.
+
+\subsubsection{Ansätze zur Färbung von divergierenden Punkten}
+\label{abschnittFärbung}
+
+Um ein Fraktal zu erzeugen, welches möglichst informationsreich und anschaulich das \textit{Burning Ship} darstellt, ist eine Strategie zu finden, Pixel außerhalb der \textit{Burning Ship}-Menge zu färben.
+
+Eine gute Färbungsstrategie ist also mithilfe von zwei Metriken bewerten: Ästhetik und Menge an Informationen (zum Beispiel dass man problemlos unterschiedliche Bereiche von benötigten Iterationen erkennen kann).
+\bigbreak
+
+
+Der erste Ansatz ist, einen \textbf{zufälligen RGB-Farbwert} für jede benötigte Iteration bis zur Divergenz zu wählen. Dadurch werden zwar die Bereiche deutlich erkennbar, aber es ist nicht anschaulich (siehe erstes Bild in \textit{Abbildung \faerbungFigureNumber}).
+\bigbreak
+
+Alternativ kann man die benötigten Iterationen in \textbf{Graustufen} darstellen. Dabei wird Rot, Grün und Blau auf den gleichen Wert gesetzt, nämlich 0 (schwarz) bei der maximalen Anzahl von Iterationen bis 255 (weiß) bei nur maximal einer benötigten Iteration:
+\begin{align*}
+	t &:= \dfrac{\text{Benötigte Iterationen}}{\text{Maximale Iterationen}} \\
+	r &:= g := b := 255 - 255 \cdot t
+\end{align*}
+Hierbei kann $ t $ auch als Nähe zur \textit{Burning Ship}-Menge verstanden werden, weil je höher der Wert ist, desto näher befindet sich in der Regel der Punkt zur Menge.
+
+Die unterschiedlichen Iterationsbereiche sind nahezu nicht erkennbar und es ist nicht farbig (siehe zweites Bild in \textit{Abbildung \faerbungFigureNumber}).
+\bigbreak
+
+Stattdessen kann man sich \textbf{einer Farbe annähern}, indem man die Helligkeit von der Nähe zur schwarzen Menge abhängig macht. Zudem wird eine zweite Farbe gewählt, an die sich ab einer bestimmten Distanz angenähert wird, um somit einen sinnvollen Hintergrund zu erzeugen.
+
+\noindent Wenn beispielsweise die Nähe zur Menge $ t \ge 0.5 $ ist, kann man sich Rot annähern:
+\begin{align*}
+	r &:= 255 \\
+	g &:= b := 255 - 255 \cdot t & \text{[steuert die Helligkeit von Rot]}
+\end{align*}
+Wenn $ t < 0.5 $ ist, kann man sich zum Beispiel einer dunklen, blauen Farbe annähern. Dabei wird jeder zweite Bereich heller gefärbt, um die Iterationsbereiche sichtbar zu machen:
+\begin{align*}
+	r &:= 0.5 \cdot 255 \cdot t ~ \text{[Je weiter weg von der Menge, desto weniger Rot]} \\
+	g &:= b := 0.5 \cdot (128 - 255 \cdot t) ~ \text{[steuert die Helligkeit von Blau]} \\
+	\forall &c \in \{r, g, b\}: c=\begin{cases}
+		(c \cdot 2) \mod 256 & \text{falls c gerade,} \\
+		c & \text{sonst.}
+	\end{cases}
+\end{align*}
+Dadurch werden die Iterationsbereiche deutlich, während das Bild außerdem noch anschaulich wirkt (siehe drittes Bild in \textit{Abbildung \faerbungFigureNumber}).
+
+\begin{figure}[hp]
+	\centering
+	
+	\includegraphics[width=0.3\textwidth]{bilder/coloringSample1.png}
+	\includegraphics[width=0.3\textwidth]{bilder/coloringSample2.png}
+	\includegraphics[width=0.3\textwidth]{bilder/coloringSample0.png}
+
+	\caption{Erzeugte Bilder mit den Färbungsstrategien in genannter Reihenfolge}
+\end{figure}
+
+\subsection{Optimierungsansatz}
+% TODO: Ansatz oder Ansätze zur Optimierung mit SIMD (Achtung: Am besten ohne AVX und abstrakt bleiben! (Siehe Praktikumsordnung und Handreichung der Praktikumsordnung in den GRA-Materialien))
+
+
+% TODO: Je nach Aufgabenstellung einen der Begriffe wählen
+\section{Korrektheit/Genauigkeit}
+
+
+\section{Performanzanalyse}
+
+
+\section{Zusammenfassung und Ausblick}
+
+% Fuegen Sie Ihre Quellen der Datei Ausarbeitung.bib hinzu
+% Referenzieren Sie diese dann mit \cite{}.
+% Beispiel: CR2 ist ein Register der x86-Architektur~\cite{intel2017man}.
+\bibliographystyle{plain}
+\bibliography{Ausarbeitung}{}
+
+\end{document}
